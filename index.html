@@ -4,6 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RCIA-UADY - Revista de Ciencia e Ingeniería Aplicada De La UADY</title>
+    <script>
+        // Preferencias opcionales: funcionar también cuando el navegador las bloquee.
+        function readPreference(key, fallback) {
+            try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+        }
+        function writePreference(key, value) {
+            try { localStorage.setItem(key, value); } catch { /* Elección conservada durante esta visita. */ }
+        }
+        document.documentElement.lang = readPreference('rcia-language', 'es') === 'en' ? 'en' : 'es';
+    </script>
     <!-- Tipografía institucional UADY mediante stack Helvetica/Arial; título principal en Lucida Bright. -->
     <style>
         :root {
@@ -81,7 +91,7 @@
         }
 
         /* --- LÓGICA DE IDIOMAS (CSS) --- */
-        html[lang="es"] .lang-en { display: none !important; }
+        html:not([lang="en"]) .lang-en { display: none !important; }
         html[lang="en"] .lang-es { display: none !important; }
 
         /* --- FONDOS Y EFECTO LUCIÉRNAGAS --- */
@@ -206,7 +216,7 @@
 
         /* --- BOTÓN DE MODO DÍA / NOCHE --- */
         .theme-toggle {
-            position: fixed; top: 1.5rem; right: 8.4rem; left: auto; z-index: 100;
+            position: fixed; top: 1.5rem; right: 13rem; left: auto; z-index: 100;
             background: var(--bg-nav); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border); border-radius: 30px;
             padding: 0.25rem; box-shadow: 0 10px 30px var(--shadow-soft);
@@ -707,9 +717,9 @@
         </button>
     </div>
 
-    <div class="language-toggle">
-        <button class="lang-btn active" onclick="setLanguage('es', this)">ES</button>
-        <button class="lang-btn" onclick="setLanguage('en', this)">EN</button>
+    <div class="language-toggle" role="group" aria-label="Seleccionar idioma">
+        <button type="button" class="lang-btn active" data-lang="es" lang="es" aria-pressed="true" onclick="setLanguage('es')">Español</button>
+        <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false" onclick="setLanguage('en')">English</button>
     </div>
 
     <section id="inicio" class="hero-section">
@@ -1125,14 +1135,21 @@
             <span class="lang-es">Para autores</span><span class="lang-en">For authors</span>
         </h2>
         
+        <div class="glass-card" style="line-height:1.8;margin-bottom:2rem;">
+            <h3><span class="lang-es">Firmas en las cartas de envío — actualización del 27 de octubre de 2026</span><span class="lang-en">Signatures on submission documents — updated 27 October 2026</span></h3>
+            <p><span class="lang-es">En la carta de presentación y la declaración de conflictos y financiamiento se admite la firma de todos los autores o la de un representante expresamente autorizado por todos. Cada autor debe confirmar su información; el representante conserva las aprobaciones y autorizaciones por escrito. La responsabilidad de cada autor se mantiene.</span><span class="lang-en">The cover letter and the disclosure of competing interests and funding may be signed by all authors or by a representative expressly authorized by all authors. Each author must confirm their own information; the representative retains written approvals and authorizations. Each author's responsibility is preserved.</span></p>
+            <p><span class="lang-es">Esta actualización complementa las Notas para Autores y sustituye únicamente sus indicaciones anteriores sobre las firmas de estas dos cartas. Consulte los requisitos completos antes de enviar.</span><span class="lang-en">This update supplements the Author Guidelines and replaces only their earlier signature instructions for these two documents. Read the full requirements before submitting.</span></p>
+            <a href="https://revista-fiq.github.io/gestion-rcia/politica-firmas.html" class="btn-secondary"><span class="lang-es">Requisitos de firmas y representación</span><span class="lang-en">Signature and representation requirements (Spanish)</span></a>
+        </div>
+
         <div class="glass-card" style="text-align: center; padding: 3rem 2rem; margin-bottom: 2rem;">
             <div class="issue-badge"><span class="lang-es">Gestión editorial</span><span class="lang-en">Editorial management</span></div>
             <h3 class="article-title" style="color: var(--gold-main); font-size: 1.8rem; margin-bottom: 1.2rem;">
                 <span class="lang-es">Envío y seguimiento de manuscritos</span><span class="lang-en">Manuscript submission and tracking</span>
             </h3>
             <p style="font-size: 1.1rem; line-height: 1.8; color: var(--text-main); max-width: 820px; margin: 0 auto;">
-                <span class="lang-es">Consulta las Notas para Autores antes de enviar tu manuscrito. Si es tu primer envío, entra al portal y selecciona «Crear cuenta de autor». Si ya tienes una cuenta, inicia sesión con tu correo y contraseña.</span>
-                <span class="lang-en">Read the Author Guidelines before submitting your manuscript. For your first submission, open the portal and select “Crear cuenta de autor” (Create author account). If you already have an account, sign in with your email and password. The portal is in Spanish.</span>
+                <span class="lang-es">Consulta las Notas para Autores antes de enviar tu manuscrito. Si es tu primer envío y no tienes cuenta, entra al portal, selecciona «Autor o autora» y después «Crear cuenta de autor». Si ya tienes una cuenta, inicia sesión con tu correo y contraseña.</span>
+                <span class="lang-en">Read the Author Guidelines before submitting your manuscript. For your first submission if you do not have an account, open the portal, choose “Autor o autora” (Author), then “Crear cuenta de autor” (Create author account). If you already have an account, sign in with your email and password. The portal is in Spanish.</span>
             </p>
             <div class="publication-actions" style="justify-content: center;">
                 <a href="https://revista-fiq.github.io/gestion-rcia/" class="btn-glow"><span class="lang-es">Enviar manuscrito</span><span class="lang-en">Submit a manuscript</span></a>
@@ -1398,21 +1415,35 @@
 
     <script>
         // 1. CONTROL DE IDIOMA BILINGÜE
-        function setLanguage(lang, btnElement) {
+        function setLanguage(requestedLanguage) {
+            const lang = requestedLanguage === 'en' ? 'en' : 'es';
             document.documentElement.lang = lang;
-            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
-            btnElement.classList.add('active');
-            
+            writePreference('rcia-language', lang);
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const selected = btn.dataset.lang === lang;
+                btn.classList.toggle('active', selected);
+                btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+            // El CSS alcanza también a los textos insertados después.
+            document.querySelectorAll('.lang-es, .lang-en').forEach(element => {
+                const elementLanguage = element.classList.contains('lang-en') ? 'en' : 'es';
+                element.lang = elementLanguage;
+                element.hidden = elementLanguage !== lang;
+            });
+            const selector = document.querySelector('.language-toggle');
+            if (selector) selector.setAttribute('aria-label', lang === 'es' ? 'Seleccionar idioma' : 'Select language');
+            document.title = lang === 'es'
+                ? 'RCIA-UADY - Revista de Ciencia e Ingeniería Aplicada de la UADY'
+                : 'RCIA-UADY - UADY Journal of Applied Science and Engineering';
             renderIssues(lang);
             renderArticles(currentFilteredArticles, lang);
-            
             const searchInput = document.getElementById('searchInput');
             if (searchInput) {
-                if(lang === 'es') searchInput.placeholder = "Ej. Biotecnología, Vol. 1...";
-                else searchInput.placeholder = "e.g., Biotechnology, Vol. 1...";
+                searchInput.placeholder = lang === 'es' ? 'Ej. Biotecnología, Vol. 1...' : 'e.g., Biotechnology, Vol. 1...';
+                searchInput.setAttribute('aria-label', lang === 'es' ? 'Buscar artículos' : 'Search articles');
             }
+            updateThemeButton(document.body.classList.contains('light-mode') ? 'day' : 'night');
         }
-
 
         // 1.1 CONTROL DE TEMA DÍA / NOCHE
         // Modo día = diseño claro con fondo blanco.
@@ -1427,14 +1458,15 @@
             const btn = document.getElementById('themeToggle');
             if (!btn) return;
 
+            const english = document.documentElement.lang === 'en';
             if (theme === 'day') {
                 btn.innerHTML = '☀️ <span class="lang-es">Modo día</span><span class="lang-en">Day mode</span>';
-                btn.setAttribute('aria-label', 'Modo día activo. Cambiar a modo noche');
-                btn.setAttribute('title', 'Modo día activo. Clic para cambiar a modo noche.');
+                btn.setAttribute('aria-label', english ? 'Day mode active. Switch to night mode' : 'Modo día activo. Cambiar a modo noche');
+                btn.setAttribute('title', english ? 'Day mode active. Click to switch to night mode.' : 'Modo día activo. Clic para cambiar a modo noche.');
             } else {
                 btn.innerHTML = '🌙 <span class="lang-es">Modo noche</span><span class="lang-en">Night mode</span>';
-                btn.setAttribute('aria-label', 'Modo noche activo. Cambiar a modo día');
-                btn.setAttribute('title', 'Modo noche activo. Clic para cambiar a modo día.');
+                btn.setAttribute('aria-label', english ? 'Night mode active. Switch to day mode' : 'Modo noche activo. Cambiar a modo día');
+                btn.setAttribute('title', english ? 'Night mode active. Click to switch to day mode.' : 'Modo noche activo. Clic para cambiar a modo día.');
             }
         }
 
@@ -1448,7 +1480,7 @@
                 logo.src = isDay ? 'Logo-dia.png' : 'Logo-noche.png';
             }
 
-            localStorage.setItem('rcia-theme', normalizedTheme);
+            writePreference('rcia-theme', normalizedTheme);
             updateThemeButton(normalizedTheme);
         }
 
@@ -1458,7 +1490,7 @@
             setTheme(nextTheme);
         }
 
-        setTheme(normalizeTheme(localStorage.getItem('rcia-theme') || 'day'));
+        setTheme(normalizeTheme(readPreference('rcia-theme', 'day')));
 
         // 2. LUCIÉRNAGAS
         function createFireflies() {
@@ -1738,8 +1770,7 @@
             });
         }
         
-        renderIssues();
-        renderArticles(articlesData);
+        setLanguage(document.documentElement.lang);
 
         document.getElementById('searchInput')?.addEventListener('input', (e) => {
             const term = e.target.value.toLowerCase().trim();
